@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Screen Recorder</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial;
+}
+
+body{
+    background:#0f172a;
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+}
+
+.container{
+    width:700px;
+    background:#1e293b;
+    padding:25px;
+    border-radius:22px;
+    color:white;
+    text-align:center;
+    box-shadow:0 0 25px rgba(0,0,0,0.4);
+}
+
+h2{
+    margin-bottom:20px;
+}
+
+video{
+    width:100%;
+    border-radius:14px;
+    background:black;
+    margin-top:20px;
+}
+
+.buttons{
+    display:flex;
+    gap:12px;
+    margin-top:20px;
+}
+
+button{
+    flex:1;
+    padding:15px;
+    border:none;
+    border-radius:12px;
+    color:white;
+    font-size:16px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+.start{
+    background:#22c55e;
+}
+
+.stop{
+    background:#ef4444;
+}
+
+.download{
+    background:#3b82f6;
+}
+
+.info{
+    margin-top:20px;
+    background:#334155;
+    padding:18px;
+    border-radius:14px;
+    line-height:1.8;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>🎥 Screen Recorder</h2>
+
+    <div class="buttons">
+
+        <button
+        class="start"
+        onclick="startRecording()">
+
+        Start Recording
+
+        </button>
+
+        <button
+        class="stop"
+        onclick="stopRecording()">
+
+        Stop
+
+        </button>
+
+    </div>
+
+    <video
+    id="video"
+    controls></video>
+
+    <div id="downloadArea"></div>
+
+    <div class="info">
+
+        Screen recording browser orqali ishlaydi 🚀
+
+    </div>
+
+</div>
+
+<script>
+
+let mediaRecorder;
+
+let chunks = [];
+
+let video =
+document.getElementById("video");
+
+async function startRecording(){
+
+    let stream =
+    await navigator.mediaDevices
+    .getDisplayMedia({
+        video:true,
+        audio:true
+    });
+
+    mediaRecorder =
+    new MediaRecorder(stream);
+
+    mediaRecorder.start();
+
+    chunks = [];
+
+    mediaRecorder.ondataavailable =
+    e => {
+
+        chunks.push(e.data);
+    };
+
+    mediaRecorder.onstop =
+    () => {
+
+        let blob =
+        new Blob(chunks,{
+            type:"video/mp4"
+        });
+
+        let url =
+        URL.createObjectURL(blob);
+
+        video.src = url;
+
+        document.getElementById("downloadArea")
+        .innerHTML = `
+        
+            <a href="${url}"
+            download="recording.mp4">
+
+                <button class="download">
+
+                    Download Video
+
+                </button>
+
+            </a>
+
+        `;
+    };
+}
+
+function stopRecording(){
+
+    mediaRecorder.stop();
+}
+
+</script>
+
+</body>
+</html>
